@@ -1,17 +1,14 @@
-# Le Secret « postgres-secret » n'est pas versionné : voir k8s/README.md.
 apiVersion: v1
 kind: Service
 metadata:
   name: db
   namespace: etudiants
 spec:
-  clusterIP: None
   selector:
     app: db
   ports:
-    - name: postgres
-      port: 5432
-      targetPort: postgres
+    - port: 5432
+      targetPort: 5432
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -33,36 +30,27 @@ spec:
         - name: postgres
           image: postgres:16-alpine
           ports:
-            - name: postgres
-              containerPort: 5432
+            - containerPort: 5432
           envFrom:
             - secretRef:
-                name: postgres-secret
+                name: db-credentials
           env:
-            # Sous-dossier : la racine du volume peut contenir « lost+found ».
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
-          readinessProbe:
-            exec:
-              command: ["sh", "-c", 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
-            initialDelaySeconds: 5
-            periodSeconds: 5
-            timeoutSeconds: 3
-          livenessProbe:
-            exec:
-              command: ["sh", "-c", 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
-            initialDelaySeconds: 30
-            periodSeconds: 10
-            timeoutSeconds: 3
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              memory: 512Mi
           volumeMounts:
             - name: donnees
               mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
   volumeClaimTemplates:
     - metadata:
         name: donnees
