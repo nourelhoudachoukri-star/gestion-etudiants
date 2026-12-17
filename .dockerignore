@@ -5,6 +5,3 @@
 .vscode
 target
 *.log
-mobileapp/
-.github/
-k8s/
