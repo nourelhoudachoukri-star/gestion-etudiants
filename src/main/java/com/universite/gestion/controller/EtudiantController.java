@@ -2,6 +2,7 @@ package com.universite.gestion.controller;
 
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,5 +31,12 @@ public class EtudiantController {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    // CREATE : ajouter un étudiant (ajout TP6)
+    @PostMapping
+    public ResponseEntity<Etudiant> ajouter(@Valid @RequestBody Etudiant etudiant) {
+        Etudiant cree = repository.save(etudiant);
+        return ResponseEntity.status(HttpStatus.CREATED).body(cree);
     }
 }
